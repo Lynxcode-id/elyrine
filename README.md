@@ -19,7 +19,7 @@ ELYRINE menggabungkan AI, pencarian, downloader, pengolahan media, sticker maker
 
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Engine](https://img.shields.io/badge/Engine-elyrine--baileys-7657d5?style=for-the-badge)](https://github.com/Lynxcode-id/elyrine-baileys)
-[![Version](https://img.shields.io/badge/Version-1.0.0-ec4899?style=for-the-badge)](package.json)
+[![Version](https://img.shields.io/badge/Version-2.0.7-ec4899?style=for-the-badge)](package.json)
 [![Platform](https://img.shields.io/badge/Platform-WhatsApp%20Multi--Device-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://www.whatsapp.com/)
 [![License](https://img.shields.io/badge/License-Source--Available%20Non--Commercial-orange?style=for-the-badge)](LICENSE)
 
@@ -91,7 +91,7 @@ Tujuan pengembangannya adalah menyediakan satu fondasi bot yang:
 | Main laboratory | **Elyra Labs** |
 | Development support | **INF Project's Labs** |
 | Community | **General District** |
-| Versi proyek | `1.0.0` |
+| Versi proyek | `2.0.7` |
 | Lisensi proyek | ELYRINE Source-Available Non-Commercial v1.0 dan ketentuan tambahan |
 
 <sub>Jumlah plugin dan kategori mengacu pada snapshot source yang menyertai dokumentasi ini. Jumlah aktual dapat berubah pada pembaruan berikutnya; gunakan `.totalfitur` atau `.listplugin` untuk memeriksa instalasi yang sedang berjalan.</sub>
@@ -390,6 +390,7 @@ Contoh di bawah menggunakan prefix `.`. Prefix aktual mengikuti konfigurasi bot 
 | `.bratvid <teks>` | Brat sticker animasi |
 | `.bratvid2 <teks>` | Brat video versi kedua |
 | `.brat3 <atas \| tengah \| bawah>` | Brat tiga baris |
+| `.saudio` / `.audiosticker` | Sticker bersuara (reply audio lalu kirim/reply gambar atau video) |
 | `.smeme <atas>\|<bawah>` | Sticker meme |
 | `.smemevid <atas>\|<bawah>` | Meme video dari reply video |
 | `.qc <warna> <teks>` | Quote sticker |
@@ -436,6 +437,14 @@ Contoh di bawah menggunakan prefix `.`. Prefix aktual mengikuti konfigurasi bot 
 | `.memepolisi` | Generator meme polisi |
 | `.mlduo` | Generator layout duo dari dua foto |
 | `.ttdm` | Generator tampilan TikTok DM |
+| `.cardspotify` | Kartu Spotify dari foto |
+| `.cardspotifyvid` | Kartu Spotify video (reply sound lalu foto) |
+| `.camscreen` / `.fakecam` | Tampilan layar kamera palsu |
+| `.fakeplaylist` | Tampilan playlist palsu |
+| `.tweet` / `.ftweet` | Generator gambar tweet (`.twpp` untuk avatar) |
+| `.pelet` | Foto dipasang ke kertas yang dipegang di template |
+| `.timpateks1`-`.timpateks14` / `.tt1`-`.tt14` | Foto jadi background 9:16 ditimpa stiker teks |
+| `.tutupmuka` | Foto dipasang ke kertas yang menutupi wajah di template |
 
 </details>
 
@@ -487,6 +496,8 @@ Ketika masa sewa mencapai batasnya, sistem expired dapat menjalankan tindakan ot
 | Perintah | Fungsi |
 |---|---|
 | `.ip <alamat>` | Lookup informasi IP |
+| `.callplay <judul/link>` | Bot menelepon lalu memutar musik (audio via REST API) |
+| `.callstop` | Matikan panggilan callplay |
 | `.readmore` | Membuat teks dengan efek baca selengkapnya |
 | `.read` | Membaca konten view-once melalui handler terkait |
 | `.tempmail` | Menggunakan layanan email sementara |
@@ -741,6 +752,7 @@ Konfigurasi utama berada di `config.js`. Sesuaikan nilai dengan instalasi sendir
 | `global.APIKeys` | API key berdasarkan host/provider yang digunakan |
 | `global.autoFollowChannel` | Pengaturan auto-follow channel dari engine |
 | `global.panelCfg` | Parameter integrasi Pterodactyl panel |
+| `global.elyraStore` | Konfigurasi Elyra Store (`apiKey` wajib diisi sendiri, ambil di https://www.elyrastore.web.id) |
 | `global.wait`, `global.eror`, `global.limitHabis`, `global.sukses` | Template pesan proses, error, limit habis, dan sukses |
 | `global.multiplier` | Pengali XP untuk sistem level |
 | `global.sig`, `global.sgc`, `global.sfb`, `global.qris` | Link pendukung yang digunakan pada pesan tertentu |
@@ -882,7 +894,7 @@ Gunakan validasi input, pembatasan hak akses, penanganan error, serta pemeriksaa
 | `@napi-rs/canvas`, `jimp` | Pembuatan dan manipulasi gambar |
 | `node-webpmux`, Starseal | Pemrosesan sticker dan WebP |
 | `axios`, `node-fetch`, `ws` | Komunikasi HTTP dan WebSocket |
-| `yt-search` | Pencarian YouTube |
+| `lynx-yts` | Pencarian YouTube |
 | `moment-timezone` | Utilitas tanggal dan zona waktu |
 | `syntax-error` | Pemeriksaan sintaks plugin/source |
 

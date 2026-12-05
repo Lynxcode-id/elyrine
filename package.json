@@ -1,6 +1,6 @@
 {
     "name": "Elyrine AI",
-    "version": "1.2.0",
+    "version": "2.0.7",
     "description": "ERINE-AI — WhatsApp bot (elyrine-baileys engine)",
     "main": "index.js",
     "type": "module",
@@ -32,6 +32,7 @@
         "@ffmpeg-installer/ffmpeg": "^1.1.0",
         "@itsliaaa/starseal": "^0.5.1",
         "@napi-rs/canvas": "^1.1.0",
+        "@roamhq/wrtc": "^0.10.0",
         "@vitalets/google-translate-api": "^9.2.0",
         "audio-decode": "latest",
         "awesome-phonenumber": "^3.4.0",
@@ -46,9 +47,11 @@
         "fluent-ffmpeg": "^2.1.2",
         "form-data": "^4.0.0",
         "human-readable": "^0.2.1",
+        "iqc-maker": "^1.0.4",
         "jimp": "^1.6.0",
         "jsdom": "^22.1.0",
         "lowdb": "^3.0.0",
+        "lynx-yts": "^1.0.0",
         "link-preview-js": "latest",
         "mime-types": "^2.1.35",
         "moment-timezone": "^0.5.43",
@@ -63,8 +66,7 @@
         "similarity": "^1.2.1",
         "syntax-error": "^1.4.0",
         "ws": "^8.0.0",
-        "yargs": "^17.1.1",
-        "yt-search": "^2.13.1"
+        "yargs": "^17.1.1"
     },
     "engines": {
         "node": ">=20"

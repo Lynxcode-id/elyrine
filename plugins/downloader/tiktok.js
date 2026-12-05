@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       1.2.0
+  Versi       2.0.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -19,7 +19,6 @@
 import axios from 'axios'
 import { scrapeTikTok, TIKDOWN_UA, TIKDOWN_HOST } from '../../scrape/tikdown.js'
 import { sendVideoBadge } from '../../lib/videobadge.js'
-import { omdown, fetchBuffer as omFetch, firstValid as omFirstValid } from '../../scrape/omdown.js'
 
 const TT_REGEX = /^(https?:\/\/)?((www|m|vm|vt)\.)?tiktok\.com\/\S+/i
 const MAX_SIZE = 80 * 1024 * 1024
@@ -40,20 +39,34 @@ const describeFetchError = (e, u) => {
   return `${e.message}${e.code ? ` [${e.code}]` : ''}${status ? ` HTTP ${status}` : ''}${host ? ` @ ${host}` : ''}`
 }
 
+const FETCH_TRY = 4
+const FETCH_RETRY_DELAY = 4000
+const SCRAPE_TRY = 2
+const SCRAPE_RETRY_DELAY = 3000
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+
 const fetchBuffer = async url => {
   const u = absUrl(url)
   if (!u) throw new Error(`URL media tidak valid: "${String(url ?? '').slice(0, 80)}"`)
-  try {
-    const res = await axios.get(u, {
-      responseType: 'arraybuffer', timeout: 120000, maxContentLength: MAX_SIZE, maxBodyLength: MAX_SIZE,
-      headers: { 'User-Agent': TIKDOWN_UA, Referer: `${TIKDOWN_HOST}/` }
-    })
-    const buf = Buffer.from(res.data)
-    if (!buf.length) throw new Error('File kosong.')
-    return buf
-  } catch (e) {
-    throw new Error(describeFetchError(e, u))
+  let lastErr
+  for (let i = 1; i <= FETCH_TRY; i++) {
+    try {
+      const res = await axios.get(u, {
+        responseType: 'arraybuffer', timeout: 120000, maxContentLength: MAX_SIZE, maxBodyLength: MAX_SIZE,
+        headers: { 'User-Agent': TIKDOWN_UA, Referer: `${TIKDOWN_HOST}/` }
+      })
+      const buf = Buffer.from(res.data)
+      if (!buf.length) throw new Error('File kosong.')
+      return buf
+    } catch (e) {
+      lastErr = new Error(describeFetchError(e, u))
+      const st = e.response?.status
+      const retryable = !st || st === 404 || st === 429 || st >= 500
+      if (!retryable || i === FETCH_TRY) break
+      await sleep(FETCH_RETRY_DELAY)
+    }
   }
+  throw lastErr
 }
 
 async function fetchBestVideo(videos) {
@@ -97,22 +110,6 @@ async function prefetchTikdown(url) {
   return out
 }
 
-async function prefetchOmdown(url) {
-  const { data, cookie, videos, audios, photos } = await omdown(url)
-  const out = { caption: buildCaption({ author: data.author || data.uploader || data.nickname, stats: data.stats, caption: data.title || data.caption }), images: [], video: null, audio: null, id: data.id }
-  for (const u of photos) {
-    try { out.images.push(await omFetch(u, cookie, 'image')) }
-    catch (e) { console.error('[OMDOWN] foto gagal:', e.message) }
-  }
-  if (videos.length) {
-    try { out.video = (await omFirstValid(videos, cookie, 'video')).buf }
-    catch (e) { if (!out.images.length) throw e; console.error('[OMDOWN] video gagal:', e.message) }
-  }
-  if (audios.length) out.audio = await omFirstValid(audios, cookie, 'audio').then(r => r.buf).catch(() => null)
-  if (!out.images.length && !out.video) throw new Error('Semua media gagal diunduh.')
-  return out
-}
-
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   const url = (text || '').trim().split(/\s+/)[0]
   if (!url) throw `*Contoh:* ${usedPrefix || '.'}${command} https://vt.tiktok.com/ZS4y5vc3F/`
@@ -120,19 +117,21 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
   await m.react('⏳').catch(() => { })
 
-  let media, engine = 'TikDown'
-  try {
-    media = await prefetchTikdown(url)
-  } catch (e1) {
-    console.error('[TIKDOWN] gagal, pakai fallback Omdown:', e1.message)
+  const engine = 'TikDown'
+  let media, lastErr
+  for (let i = 1; i <= SCRAPE_TRY; i++) {
     try {
-      media = await prefetchOmdown(url)
-      engine = 'Omdown'
-    } catch (e2) {
-      console.error('[OMDOWN] fallback gagal:', e2.message)
-      await m.react('❌').catch(() => { })
-      return m.gagal(`Gagal mengambil video.\n• TikDown: ${e1.message}\n• Omdown: ${e2.message}`, 'TikDown')
+      media = await prefetchTikdown(url)
+      break
+    } catch (e) {
+      lastErr = e
+      console.error(`[TIKDOWN] percobaan ${i}/${SCRAPE_TRY} gagal:`, e.message)
+      if (i < SCRAPE_TRY) await sleep(SCRAPE_RETRY_DELAY)
     }
+  }
+  if (!media) {
+    await m.react('❌').catch(() => { })
+    return m.gagal(`Gagal mengambil video.\n• TikDown: ${lastErr.message}`, engine)
   }
 
   const { caption, images, video, audio, id } = media

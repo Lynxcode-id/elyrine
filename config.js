@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       1.2.0
+  Versi       2.0.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -35,8 +35,8 @@ let date = d.toLocaleDateString(locale, {
 const more = String.fromCharCode(8206)
 const readMore = more.repeat(4001)
 
-global.pairing = '6282' 
-global.owner = [['62883', 'Arman Maulana (Lynx decode)', true]] 
+global.pairing = '6282'
+global.owner = [['62883', 'Arman Maulana (Lynx decode)', true]]
 global.nomorbot = '62882' 
 global.nomorown = '62882' 
 
@@ -111,15 +111,16 @@ global.APIs = {
   haidarxd: 'https://api.haidarxd.my.id',
 }
 
+// include dengan apikey gratisan, pemakaian bersama kalo mau nambah apikey sendiri biar limit lebih banyak bebas ganti aja
 global.APIKeys = {
   'https://api.theresav.eu': 'bBOYF',
   'https://catbox.moe': '2803f9fedb5557c59bd9378c4',
   'https://c.termai.cc': 'AIzaBj7z2z3xBjsk',
   'https://api.yonz.cloud': '6A98',
-  'https://api.jerexd.my.id': '',
-  'https://api.jagoanproject.com': '',
-  'https://lynxstore.my.id': '',
-  'https://api.haidarxd.my.id': '',
+  'https://api.jerexd.my.id': 'KG0HsoxL8nviCYt_',
+  'https://api.jagoanproject.com': 'jg_T7s1gSFnjWOKunapCVzEMa_S',
+  'https://lynxstore.my.id': 'Login_pake_google_ambil_keys_musendiri_supaya nokosnya_berfungsi',
+  'https://api.haidarxd.my.id': 'haidarapis-6df0bfbeb05149f2839796b20e1f615c',
 }
 
 global.thumbbc = 'https://telegra.ph/file/05f874dc87f7e27fa8127.jpg'
@@ -129,6 +130,18 @@ global.lopr = 'Ⓟ'
 global.lolm = 'Ⓛ'
 global.htjava = '⫹⫺'
 global.autoFollowChannel = false
+
+global.elyraStore = {
+  baseUrl: 'https://www.elyrastore.web.id',
+  apiKey: '',
+  timeoutMs: 25000,
+  footer: '© 2026 ELYRA STORE · Elyrine',
+  adminNumbers: [],
+  logChannelJid: '',
+  logJid: '',
+  allowPasswordInGroup: false
+}
+
 global.multiplier = 0
 
 global.digitalocean = {

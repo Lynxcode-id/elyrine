@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       1.2.0
+  Versi       2.0.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -101,7 +101,7 @@ const menuHandler = async (m, { conn, usedPrefix: _p, __dirname, args, isOwner }
       if (!plugin.help) continue
       const names = [...new Set([].concat(plugin.help).map(h => String(h).trim().split(/\s+/)[0]).filter(Boolean))]
       if (!names.length) continue
-      const line = names.join(', ') + (plugin.premium ? ' ' + lprem : '') + (plugin.limit ? ' ' + llim : '')
+      const badge = (plugin.premium ? ' ' + lprem : '') + (plugin.limit ? ' ' + llim : '')
       const tags = [].concat(plugin.tags || []).map(t => String(t).trim()).filter(Boolean)
       for (const t of (tags.length ? tags : ['other'])) {
         const key = norm(t) || t.toLowerCase()
@@ -110,7 +110,7 @@ const menuHandler = async (m, { conn, usedPrefix: _p, __dirname, args, isOwner }
           c = { name: t, alias: key, tags: [key], cmds: [] }
           map.set(key, c)
         }
-        c.cmds.push(line)
+        for (const n of names) c.cmds.push(n + badge)
       }
     }
     const all = [...map.values()].sort((x, y) => x.name.toLowerCase().localeCompare(y.name.toLowerCase()))

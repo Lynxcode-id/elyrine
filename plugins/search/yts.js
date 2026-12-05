@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       1.2.0
+  Versi       2.0.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -16,7 +16,7 @@
   izin tertulis dari developer. Jangan hapus kredit ini.
 */
 
-import yts from 'yt-search'
+import yts from 'lynx-yts'
 import axios from 'axios'
 import { successText } from '../../lib/respon.js'
 
