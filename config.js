@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       1.0.0
+  Versi       1.2.0
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -35,12 +35,11 @@ let date = d.toLocaleDateString(locale, {
 const more = String.fromCharCode(8206)
 const readMore = more.repeat(4001)
 
-global.pairing = '6282' // Ganti ke nomor bot untuk pairing
-global.owner = [['62883', 'Arman Maulana (Lynx decode)', true]] // no owmer + namanya
-global.nomorbot = '62882' // No bot 
-global.nomorown = '62882' // No owner
+global.pairing = '6282' 
+global.owner = [['62883', 'Arman Maulana (Lynx decode)', true]] 
+global.nomorbot = '62882' 
+global.nomorown = '62882' 
 
-// Setelan Wm Sticker
 global.readMore = readMore
 global.author = 'Arman Maulana (Lynx decode)'
 global.sessionId = 'erine'
@@ -51,13 +50,11 @@ global.botdate = `⫹⫺ DATE: ${week} ${date}\n⫹⫺ 𝗧𝗶𝗺𝗲: ${wktuw
 global.stickpack = 'ERINE-AI • ELYRINE'
 global.stickauth = 'lynx decode, whatsapp bot baileys'
 
-// Setelan Link gaje
 global.sig = '-'
 global.sgc = 'https://whatsapp.com/channel/0029Vb2qO9Q5vKAGd2t7ap1F'
 global.sfb = '-'
 global.qris = 'https://api.ryzumi.net/assets/images/qris.png'
 
-// Global respon elyrine..
 global.wait = global.proses = [
   '🌱 ERINE-AI',
   'Sedang memproses permintaanmu...',
@@ -101,7 +98,6 @@ global.sukses = [
   'Powered by ERINE-AI',
 ].join('\n')
 
-// Setelan apikey dan rest api elyrine..
 global.APIs = {
   ryzumi: 'https://api.ryzumi.net',
   theresav: 'https://api.theresav.eu',
@@ -115,8 +111,6 @@ global.APIs = {
   haidarxd: 'https://api.haidarxd.my.id',
 }
 
-// Set pake apikeylu sendiri ambil dari link web diatas global.APIs
-// beberapa apikey disini sudah disediakan gratis dengan tier gratisan
 global.APIKeys = {
   'https://api.theresav.eu': 'bBOYF',
   'https://catbox.moe': '2803f9fedb5557c59bd9378c4',
@@ -128,19 +122,6 @@ global.APIKeys = {
   'https://api.haidarxd.my.id': '',
 }
 
-// Setelan Create Panel Pterodatyle
-// global.APIs.panel = 'https://panel-kamu.com'
-// global.APIKeys['plta'] = 'ptla_apikeymu'
-// global.APIKeys['pltc'] = 'ptlc_apikeymu'
-// global.panelCfg = {
-//  nest: 1, egg: 15,
-//  docker_image: 'ghcr.io/parkervcp/yolks:nodejs_22',
-//  startup: '...',
-//  environment: { STARTUP_CMD: 'npm start', GIT_ADDRESS: '', MAIN_FILE: 'index.js' },
-//  location: 1,
-//  databases: 0, backups: 0, allocations: 1
-
-// Setelan Entahlah 
 global.thumbbc = 'https://telegra.ph/file/05f874dc87f7e27fa8127.jpg'
 global.htki = '––––––『'
 global.htka = '』––––––'

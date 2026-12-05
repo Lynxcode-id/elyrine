@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       1.0.0
+  Versi       1.2.0
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -15,19 +15,6 @@
   Dilarang menjual, menyewakan, atau merebrand tanpa
   izin tertulis dari developer. Jangan hapus kredit ini.
 */
-
-/**
- * Name : Remini Video HD
- * Creator : Razeerh
- * Source : https://whatsapp.com/channel/0029VbCN4sQLo4hhDCkOHX1m
- * Type : Scraper (ESM)
- * Description : meningkatkan kualitas video (upscale + denoise + sharpen) via ffmpeg
- *
- * enhance(inputPath, { outDir, maxDuration, maxSide }) →
- *   sukses: { status: true, enhanced_video, output_filename, original_resolution, output_resolution,
- *             original_size, output_size, original_duration, enhancement_scale, processing_time, ... }
- *   gagal : { status: false, error }
- */
 
 import fs from 'node:fs'
 import os from 'node:os'

@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       1.0.0
+  Versi       1.2.0
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -15,25 +15,6 @@
   Dilarang menjual, menyewakan, atau merebrand tanpa
   izin tertulis dari developer. Jangan hapus kredit ini.
 */
-
-/**
- * Name : Remini
- * Creator : Razeerh (adaptasi ERINE-AI)
- * Source : https://whatsapp.com/channel/0029VbCN4sQLo4hhDCkOHX1m
- * Type : Scraper
- * Method : POST (DeepAI, opsional) / lokal (sharp)
- * Description : meningkatkan/memperbaiki kualitas foto (upscale + sharpen)
- *
- * Pemakaian:
- *   const { default: remini } = await import('./scrape/remini.js')
- *   const res = await remini(buffer)        // Buffer | path file
- *   res => { status, buffer, engine, original_resolution, output_resolution,
- *            original_size, output_size, processing_time, message }
- *
- * Engine:
- *   1. DeepAI torch-srgan  → aktif bila process.env.REMINI_DEEPAI_KEY / global.deepaiKey diisi
- *   2. Lokal (sharp)       → fallback otomatis kalau engine 1 gagal / tidak ada key
- */
 
 import axios from 'axios'
 import FormData from 'form-data'
@@ -88,9 +69,6 @@ async function local(buffer) {
     .toBuffer()
 }
 
-/**
- * @param {Buffer|string} input Buffer foto atau path file
- */
 export default async function remini(input) {
   const start = Date.now()
   try {
