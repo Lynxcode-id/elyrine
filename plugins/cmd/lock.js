@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -24,7 +24,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     if (!(hash in sticker)) throw 'Hash not found in database'
     sticker[hash].locked = !/^un/i.test(command)
     m.reply('Done!')
-}
+} 
 handler.help = ['un', ''].map(v => v + 'lockcmd')
 handler.tags = ['database']
 handler.command = /^(un)?lockcmd$/i

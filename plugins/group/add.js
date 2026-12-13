@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -20,10 +20,10 @@ import fetch from 'node-fetch';
 
 let handler = async (m, { conn, text, participants, usedPrefix, command }) => {
     if (!text) throw `_Masukan nomor!_\nContoh:\n\n${usedPrefix + command} ${global.owner[0]}`;
-
+    
     await m.wait();
     const _participants = participants.map(user => user.id);
-
+    
     const users = await Promise.all(
         text.split(',')
             .map(v => v.replace(/[^0-9]/g, ''))
@@ -49,7 +49,7 @@ let handler = async (m, { conn, text, participants, usedPrefix, command }) => {
             const inviteCode = participant.content.content[0].attrs.code;
             const inviteExp = participant.content.content[0].attrs.expiration;
             await m.reply(`Mengundang @${jid.split('@')[0]} menggunakan invite...`);
-
+            
             await conn.sendGroupV4Invite(
                 m.chat,
                 jid,

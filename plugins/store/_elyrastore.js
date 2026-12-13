@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -25,7 +25,7 @@ export function storeConfig() {
   const cfg = global.elyraStore || {}
   const baseUrl = String(cfg.baseUrl || 'https://www.elyrastore.web.id').replace(/\/+$/, '')
   const apiKey = String(cfg.apiKey || '').trim()
-  if (!apiKey) throw new Error('API key ELYRA STORE belum diisi. Ambil API key sendiri di dashboard https://www.elyrastore.web.id (daftar/login lalu buat API key), kemudian isi global.elyraStore.apiKey di config.js.')
+  if (!apiKey) throw new Error('API key ELYRA STORE belum diatur. Tambahkan global.elyraStore.apiKey di config.js.')
   return { ...cfg, baseUrl, apiKey, footer: cfg.footer || '© 2026 ELYRA STORE · Elyrine' }
 }
 
@@ -147,7 +147,6 @@ export function maskDetail(value) {
     .replace(/\b[0-9a-f]{8}-[0-9a-f-]{20,}\b/gi, '••••')
 }
 
-/** Redact personal phone numbers and OTP codes before any group/channel output. */
 export function maskSensitiveText(value) {
   let text = String(value ?? '')
 

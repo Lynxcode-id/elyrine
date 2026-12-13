@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -66,9 +66,9 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
     conn.reply(m.chat, `Berhasil menetapkan hari kadaluarsa untuk Grup ini selama ${args[0]} ${timeUnitText}.\n\nHitung Mundur: ${msToDate(global.db.data.chats[who].expired - now)}`, m);
 }
 
-handler.help = ['addsewa <waktu>']
+handler.help = ['setexpired <waktu>']
 handler.tags = ['owner']
-handler.command = /^(setexpired|addsewa|tambahsewa|nyewa)$/i
+handler.command = /^(setexpired|tambahsewa|nyewa)$/i
 handler.rowner = true
 handler.group = true
 

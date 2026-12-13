@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -25,5 +25,6 @@ handler.command = /^link(gro?up)?$/i
 handler.admin = true
 handler.group = true
 handler.botAdmin = true
+
 
 export default handler

@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -17,7 +17,7 @@
 */
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
-
+    
     let who
     if (m.isGroup) who = args[1] ? args[1] : m.chat
     else who = args[1]
@@ -28,7 +28,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 }
 handler.help = ['delexpired']
 handler.tags = ['owner']
-handler.command = /^(delexpired|delsewa)$/i
+handler.command = /^(delexpired)$/i
 handler.rowner = true
 handler.group = true
 

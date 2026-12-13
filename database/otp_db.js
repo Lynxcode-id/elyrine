@@ -1,3 +1,21 @@
+/*
+  ERINE-AI • ELYRINE
+  WhatsApp Bot Multi-Device · Node.js ESM
+
+  Developer   Arman Maulana (Lynx decode)
+  Versi       2.3.7
+  Lisensi     ELYRINE Source-Available Non-Commercial v1.0
+  Copyright   © 2026 Arman Maulana
+
+  Didirikan di atas Elyra Labs & ekosistemnya.
+  Komunitas   General District (induk) · INF Project · Elyra Labs
+  Engine      elyrine-baileys, fork Baileys yang dikustom
+              sesuai kebutuhan bot ini.
+
+  Dilarang menjual, menyewakan, atau merebrand tanpa
+  izin tertulis dari developer. Jangan hapus kredit ini.
+*/
+
 import Database from 'better-sqlite3'
 import path from 'node:path'
 import fs from 'node:fs'
@@ -180,7 +198,6 @@ export function updateDeposit(id, data = {}) {
   return getDeposit(id)
 }
 
-/** Atomic, exactly-once local wallet credit after provider deposit is verified. */
 export function creditDepositOnce(id, verifiedData = {}) {
   return db.transaction(() => {
     const deposit = getDeposit(id)

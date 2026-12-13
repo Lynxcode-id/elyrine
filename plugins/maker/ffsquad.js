@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -16,36 +16,50 @@
   izin tertulis dari developer. Jangan hapus kredit ini.
 */
 
-import { fetchMedia } from '../../lib/automedia.js'
+import { readFile, unlink } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
-  const parts = (text || '').split('|').map(v => v.trim()).filter(Boolean)
-  let template = '1'
-  if (parts.length > 1 && /^[1-9]$/.test(parts[parts.length - 1])) template = parts.pop()
-  const names = parts.slice(0, 4).map(v => v.slice(0, 30))
+  const cmd = usedPrefix + command
+  const info = `*FFSQUAD*\nKartu lobby squad Free Fire (4 nama sekaligus).\n\n*Format:*\n${cmd} nama1|nama2|nama3|nama4|lobby\n\n*Contoh:*\n${cmd} Lynx|Firman|Dinda|Farhan\n${cmd} Lynx|Firman|Dinda|Farhan|3\n\n• Lobby 1-7, opsional (kosong = random)\n• Nama kurang dari 4 → sisanya otomatis "Player N"\n• Maks 20 karakter per nama`
 
-  if (!names.length) throw `Contoh: *${usedPrefix + command} Lynx|Firman|Dinda|Farhan|1*\nNama 1-4 pemain, template 1 - 8.\nUntuk 5 pemain pakai *${usedPrefix}fffive*`
-  if (!/^[1-8]$/.test(template)) throw 'Template hanya 1 sampai 8. Untuk 5 pemain pakai fffive.'
+  const raw = String(text || '').trim()
+  if (!raw) return m.reply(info)
 
-  await m.wait()
+  const parts = raw.split('|').map(v => v.trim())
+  const names = parts.slice(0, 4)
+  const lobby = parts.length > 4 && /^\d+$/.test(parts[4]) ? Number(parts[4]) : undefined
 
-  const params = { template, json: 0 }
-  names.forEach((n, i) => { params[`name${i + 1}`] = n })
-
-  let media
+  let generateFFSquad
   try {
-    media = await fetchMedia(`${global.APIs?.apicloud || 'https://api-cloud.my.id'}/maker/fakeffsquad`, params)
+    ;({ generateFFSquad } = await import('ffsquad'))
   } catch (e) {
-    console.error('[ffsquad]', e.message)
-    throw `Gagal membuat gambar (${e.message})`
+    throw `Package *ffsquad* belum terpasang. Jalankan dulu: \`npm install ffsquad\``
   }
 
-  await conn.sendFile(m.chat, media.buffer, `ffsquad.${media.ext}`, `Template ${template}`, m)
+  await m.react('⚡').catch(() => {})
+
+  let file
+  try {
+    const res = await generateFFSquad({ names, lobby, outputDir: tmpdir() })
+    file = res.result
+    const buffer = await readFile(file)
+
+    await conn.sendFile(m.chat, buffer, 'ffsquad.jpg', `👥 ${res.names.join(' | ')}\n🎮 Lobby ${res.lobby}`, m)
+    await m.react('✅').catch(() => {})
+  } catch (error) {
+    console.error('[FFSQUAD]', (error && error.stack) || error)
+    await m.react('❌').catch(() => {})
+    throw `Gagal membuat kartu: ${(error && error.message) || error}`
+  } finally {
+    if (file) await unlink(file).catch(() => {})
+  }
 }
 
-handler.help = ['ffsquad <nama1>|<nama2>|<nama3>|<nama4>|<template 1-8>']
+handler.help = ['ffsquad <nama1|nama2|nama3|nama4|lobby>']
 handler.tags = ['maker']
 handler.command = /^(ffsquad)$/i
+handler.limit = true
 handler.register = true
 
 export default handler

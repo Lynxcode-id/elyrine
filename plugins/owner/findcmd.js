@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -15,16 +15,6 @@
   Dilarang menjual, menyewakan, atau merebrand tanpa
   izin tertulis dari developer. Jangan hapus kredit ini.
 */
-
-/**
- * ───「 FEATURE AUTHOR 」───
- * 👤 Developer : Lynx Decode
- * 📞 WhatsApp  : +62 882-5804-1396
- * 📢 Channel   : https://whatsapp.com/channel/0029VbAnuii6GcGCu73oep1i
- * ⚠️ Note      : Keep credit to respect the creator!
- * ─────────────────────────
- * 📝 Plugin: Find Command (Pencari Lokasi File Plugin) — UI ELYRINE (interactive native flow)
- */
 
 import { generateWAMessageFromContent, proto } from 'elyrine-baileys'
 

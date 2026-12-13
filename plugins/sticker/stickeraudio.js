@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -14,11 +14,6 @@
 
   Dilarang menjual, menyewakan, atau merebrand tanpa
   izin tertulis dari developer. Jangan hapus kredit ini.
-
-  Plugin   : Audio Sticker (Static & Animated GIF)
-  Path     : plugins/sticker/stickeraudio.js
-  Desc     : Stiker bersuara maks 25 detik (auto-animate video & session foto 60 detik)
-  Asal     : Nimzz (alur sesi), ©iEnz (pengiriman protobuf field 134), disesuaikan untuk Elyrine
 */
 
 import {
@@ -45,7 +40,7 @@ const execFileAsync = promisify(execFile)
 const MAX_DURATION = 25
 const SESSION_SECONDS = 60
 const FFMPEG = () => global.ffmpegPath || 'ffmpeg'
-const COMMANDS = ['audiosticker', 'stikeraudio', 'stickeraudio', 'figurinhasom', 'saudio', 'soundsticker', 'stikersuara']
+const COMMANDS = ['audiosticker', 'stikeraudio', 'stickeraudio', 'figurinhasom', 'saudio']
 const CMD_RE = new RegExp(`^(${COMMANDS.join('|')})(\\s|$)`, 'i')
 const AUDIO_MIME = 'audio/ogg; codecs=opus'
 
@@ -331,7 +326,7 @@ async function videoBufferToAnimatedWebp(buffer) {
 			'-y',
 			'-i', inPath,
 			'-t', String(MAX_DURATION),
-			'-vf', `fps=${fps},scale=512:512:force_original_aspect_ratio=decrease,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=#00000000,setsar=1`,
+			'-vf', `fps=${fps},scale=512:512:force_original_aspect_ratio=increase,crop=512:512,format=rgba,setsar=1`,
 			'-c:v', 'libwebp',
 			'-lossless', '0',
 			'-compression_level', '6',
@@ -371,8 +366,7 @@ async function imageBufferToWebp(buffer) {
 		return await sharp(buffer, { animated: true })
 			.rotate()
 			.resize(512, 512, {
-				fit: 'contain',
-				background: { r: 0, g: 0, b: 0, alpha: 0 }
+				fit: 'cover', position: 'centre'
 			})
 			.webp({ quality: 82 })
 			.toBuffer()
@@ -385,7 +379,7 @@ async function imageBufferToWebp(buffer) {
 			await execFileAsync(FFMPEG(), [
 				'-y',
 				'-i', inPath,
-				'-vf', 'scale=512:512:force_original_aspect_ratio=decrease,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=#00000000,setsar=1',
+				'-vf', 'scale=512:512:force_original_aspect_ratio=increase,crop=512:512,format=rgba,setsar=1',
 				'-c:v', 'libwebp',
 				'-lossless', '0',
 				'-q:v', '80',

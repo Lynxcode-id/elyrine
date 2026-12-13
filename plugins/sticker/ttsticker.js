@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -60,7 +60,7 @@ async function toSticker(buffer) {
   for (const [quality, size, keep] of LADDER) {
     const pages = keep === 1 || frames < 4 ? -1 : Math.max(2, Math.ceil(frames * keep))
     const out = await sharp(buffer, { animated: true, pages })
-      .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .resize(size, size, { fit: 'cover', position: 'centre' })
       .webp({ quality, effort: 5 })
       .toBuffer()
     if (!best || out.length < best.length) best = out
@@ -77,7 +77,7 @@ async function toSticker(buffer) {
 async function toCover(buffer) {
   const sharp = (await import('sharp')).default
   return sharp(buffer, { animated: false })
-    .resize(512, 512, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .resize(512, 512, { fit: 'cover', position: 'centre' })
     .webp({ quality: 80 })
     .toBuffer()
 }

@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -16,15 +16,28 @@
   izin tertulis dari developer. Jangan hapus kredit ini.
 */
 
-import yargs from 'yargs';
 import { fileURLToPath } from 'url';
 import { join, dirname } from 'path';
 import { createRequire } from 'module';
 import { createInterface } from 'readline';
 import { setupMaster, fork } from 'cluster';
 import { watchFile, unwatchFile } from 'fs';
-import { printBootHeader } from './lib/loader.js';
-import { suggestedHeapMB } from './lib/perf.js';
+import { ensureDeps } from './bootstrap.js';
+
+ensureDeps();
+
+const yargs = await import('yargs').then(m => m.default).catch(e => {
+  console.warn('[bootstrap] yargs tidak ada, pakai parser sederhana:', e.code || e.message);
+  return (argv) => ({
+    exitProcess() { return this; },
+    parse() { const o = {}; for (const a of argv) if (a.startsWith('--')) o[a.slice(2)] = true; return o; }
+  });
+});
+const { printBootHeader } = await import('./lib/loader.js').catch(e => {
+  console.warn('[bootstrap] loader.js gagal dimuat, lewati header:', e.code || e.message);
+  return { printBootHeader() {} };
+});
+const { suggestedHeapMB } = await import('./lib/perf.js');
 
 const rl = createInterface(process.stdin, process.stdout);
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -44,7 +57,7 @@ function start(file) {
   const heap = `--max-old-space-size=${suggestedHeapMB()}`;
   const execArgv = [...process.execArgv.filter(a => !a.startsWith('--max-old-space-size')), heap, '--expose-gc'];
   setupMaster({ exec: args[0], args: args.slice(1), execArgv });
-  const p = child = fork();
+  const p = child = fork({ ...process.env, MALLOC_ARENA_MAX: process.env.MALLOC_ARENA_MAX || '2', MALLOC_TRIM_THRESHOLD_: process.env.MALLOC_TRIM_THRESHOLD_ || '131072' });
   let restarting = false;
 
   p.on('message', data => {
@@ -70,6 +83,7 @@ function start(file) {
     console.error('[❗] Exited with code:', code);
     if (restarting || code !== 0) {
       console.log('[🔄] Restarting worker...');
+      ensureDeps();
       return setTimeout(() => start(file), 1500);
     }
     watchFile(args[0], () => {

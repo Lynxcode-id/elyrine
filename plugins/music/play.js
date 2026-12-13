@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -19,7 +19,7 @@
 import yts from 'lynx-yts'
 import axios from 'axios'
 import { uploadThumbnail, sendThumbnail } from '../../lib/thumbnail.js'
-import { ytmp3Api } from '../../lib/ytapi.js'
+import { savetubeDownloader } from '../../lib/ytaudio.js'
 
 const MAX_SIZE = 50 * 1024 * 1024
 const MAX_SECONDS = 60 * 60
@@ -104,11 +104,11 @@ let handler = async (m, { conn, text, usedPrefix }) => {
 
   let info, pick
   try {
-    info = await ytmp3Api(v.url)
+    info = await savetubeDownloader(v.url, { quality: 128 })
     pick = { url: info.download_url, type: 'audio', ext: 'mp3' }
   } catch (e) {
     await m.react('❌').catch(() => { })
-    return m.gagal(`Gagal mengambil audio: ${e.message}`, 'Theresav')
+    return m.gagal(`Gagal mengambil audio: ${e.message}`, 'SaveTube')
   }
 
   let audio
@@ -122,7 +122,7 @@ let handler = async (m, { conn, text, usedPrefix }) => {
   } catch (e) {
     await m.react('❌').catch(() => { })
     const tooBig = /maxContentLength|exceeded/i.test(e.message)
-    return m.gagal(tooBig ? 'Ukuran audio melebihi 50MB.' : `Gagal mengunduh audio: ${e.message}`, 'Theresav')
+    return m.gagal(tooBig ? 'Ukuran audio melebihi 50MB.' : `Gagal mengunduh audio: ${e.message}`, 'SaveTube')
   }
 
   const title = info.title || v.title

@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -56,14 +56,14 @@ async function fromQuoted(m) {
 async function fromYoutube(query) {
   const yts = (await import('lynx-yts')).default
   const axios = (await import('axios')).default
-  const { ytmp3Api } = await import('../../lib/ytapi.js')
+  const { savetubeDownloader } = await import('../../lib/ytaudio.js')
 
   const id = query.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/|embed\/|live\/)|music\.youtube\.com\/watch\?(?:\S*&)?v=)([\w-]{11})/i)?.[1]
   const v = id ? await yts({ videoId: id }) : ((await yts(query))?.videos || [])[0]
   if (!v) throw new Error(`Hasil untuk "${query}" tidak ditemukan.`)
   if (!v.url) v.url = `https://youtu.be/${id}`
 
-  const info = await ytmp3Api(v.url)
+  const info = await savetubeDownloader(v.url, { quality: 128 })
   const pick = { url: info.download_url, ext: 'mp3' }
 
   const res = await axios.get(pick.url, {

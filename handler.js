@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -20,7 +20,7 @@ import { format } from 'util'
 import { fileURLToPath } from 'url'
 import path from 'path'
 import { unwatchFile, watchFile, readFileSync } from 'fs'
-import chalk from 'chalk'
+import chalk from './lib/chalk.js'
 import fetch from 'node-fetch'
 
 import { smsg, uploadPomf, printLog } from './lib/function.js'
@@ -31,11 +31,14 @@ import { getTier, quotaOf, isLimitEnabled, isVipActive, isPremiumActive, getLimi
 import { isChannelJid, isManagedChannel } from './lib/channel.js'
 import { extractButtonId } from './lib/buttonresponse.js'
 import { sendWelcomeSound } from './lib/sambutan.js'
+import { getPreview, sendWithThumb } from './lib/wlthumb.js'
+import { getIndex, computeMatch, fastMatchList } from './lib/pluginindex.js'
 
 const isNumber = x => typeof x === 'number' && !isNaN(x)
 const delay = ms => isNumber(ms) && new Promise(resolve => setTimeout(resolve, ms))
 const str2Regex = str => str.replace(/[|\\{}()[\]^$+*?.]/g, '\\$&')
 const PLUGIN_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), './plugins')
+const isNokosAllowed = plugin => plugin?.nokosAllowed === true || (Array.isArray(plugin?.tags) && plugin.tags.some(t => String(t).toLowerCase() === 'store'))
 const SILENT_WHEN_NOPREFIX = new Set(['owner', 'rowner', 'group', 'private', 'admin', 'botAdmin'])
 
 const _notified = new Map()
@@ -54,6 +57,26 @@ async function notifyDev(m, text, key) {
 const hideKeys = text => {
     for (const key of Object.values(global.APIKeys || {})) if (key) text = text.split(key).join('#HIDDEN#')
     return text
+}
+
+const _gv = new WeakMap()
+function groupView(conn, raw) {
+    if (!Array.isArray(raw) || !raw.length) return { participants: [], map: new Map() }
+    const now = Date.now()
+    const c = _gv.get(raw)
+    if (c && now - c.at < 15_000 && c.len === raw.length) return c
+    const participants = conn.identity.normalizeParticipants(raw)
+    const map = new Map()
+    for (const u of participants) {
+        if (!u || typeof u !== 'object') continue
+        const jid = conn.getJid(String(u.id || u.jid || '').decodeJid())
+        const pn = u.phoneNumber ? (String(u.phoneNumber).replace(/[^0-9]/g, '') + '@s.whatsapp.net') : null
+        if (jid && !map.has(jid)) map.set(jid, u)
+        if (pn && !map.has(pn)) map.set(pn, u)
+    }
+    const v = { at: now, len: raw.length, participants, map }
+    _gv.set(raw, v)
+    return v
 }
 
 export async function handler(chatUpdate) {
@@ -194,18 +217,10 @@ export async function handler(chatUpdate) {
             groupMetadata = groupMetadata || {}
         }
         this.identity.learnGroup(groupMetadata)
-        const participants = this.identity.normalizeParticipants((m.isGroup ? groupMetadata.participants : []) || [])
-        const user = (m.isGroup ? participants.find(u => {
-            const jid = conn.getJid(String(u.id || u.jid || '').decodeJid())
-            const pn = u.phoneNumber ? (String(u.phoneNumber).replace(/[^0-9]/g, '') + '@s.whatsapp.net') : null
-            return jid === m.sender || pn === m.sender
-        }) : {}) || {}
-        const bot = (m.isGroup ? participants.find(u => {
-            const jid = conn.getJid(String(u.id || u.jid || '').decodeJid())
-            const pn = u.phoneNumber ? (String(u.phoneNumber).replace(/[^0-9]/g, '') + '@s.whatsapp.net') : null
-            const selfJid = this.user.jid
-            return jid === selfJid || pn === selfJid
-        }) : {}) || {}
+        const gv = groupView(this, m.isGroup ? groupMetadata.participants : [])
+        const participants = gv.participants
+        const user = (m.isGroup ? gv.map.get(m.sender) : {}) || {}
+        const bot = (m.isGroup ? gv.map.get(this.user.jid) : {}) || {}
         const isRAdmin = user?.admin == 'superadmin' || false
         const isAdmin = isRAdmin || user?.admin == 'admin' || false
         const isBotAdmin = bot?.admin || false
@@ -213,69 +228,85 @@ export async function handler(chatUpdate) {
         const ___dirname = PLUGIN_DIR
         const noPrefixOk = !conn.prefix && canNoPrefix(isOwner)
         const restrictOn = !!opts['restrict']
-        for (const name in global.plugins) {
-            const plugin = global.plugins[name]
+        const idx = getIndex()
+        let defCache = null
+        const defaults = () => {
+            const t = m.text
+            if (defCache && defCache.t === t) return defCache
+            const match = computeMatch(conn.prefix ? conn.prefix : global.prefix, t)
+            const cands = commandCandidates(t, (match[0] || '')[0], noPrefixOk && !!t)
+            const parsed = cands.map(c => ({ ...c, ...splitCommand(c.body) }))
+            return (defCache = { t, match, fast: fastMatchList(idx, parsed) })
+        }
+        const visits = function* () {
+            const always = idx.always
+            let ai = 0, last = -1
+            for (;;) {
+                const a = always[ai]
+                let f = null
+                if (idx.hasFast) for (const x of defaults().fast) if (x.e.i > last) { f = x; break }
+                if (!a && !f) return
+                if (a && (!f || a.i < f.e.i)) { ai++; last = a.i; yield { e: a } }
+                else { last = f.e.i; yield { e: f.e, fast: f } }
+            }
+        }
+        for (const { e, fast } of visits()) {
+            const name = e.name
+            const plugin = e.plugin
             if (!plugin || plugin.disabled)
                 continue
-            const __filename = path.join(___dirname, name)
-            if (typeof plugin.all === 'function') {
-                try {
-                    await plugin.all.call(this, m, {
+            const __filename = e.file || (e.file = path.join(___dirname, name))
+            let match, picked = null
+            if (!fast) {
+                if (typeof plugin.all === 'function') {
+                    try {
+                        await plugin.all.call(this, m, {
+                            chatUpdate,
+                            __dirname: ___dirname,
+                            __filename
+                        })
+                    } catch (e) {
+                        console.error(isNetworkError(e) ? `[${name}] ${describeError(e)}` : e)
+                        if (!isNetworkError(e))
+                            await notifyDev(m, `*Plugin:* ${name}\n*Sender:* ${m.sender}\n*Chat:* ${m.chat}\n*Command:* ${m.text}\n\n\`\`\`${hideKeys(format(e))}\`\`\``.trim(), 'all:' + name + ':' + (e?.message || ''))
+                    }
+                }
+                if (!restrictOn && plugin.tags && plugin.tags.includes('admin'))
+                    continue
+                let _prefix = plugin.customPrefix ? plugin.customPrefix : conn.prefix ? conn.prefix : global.prefix
+                match = computeMatch(_prefix, m.text)
+                if (typeof plugin.before === 'function') {
+                    if (await plugin.before.call(this, m, {
+                        match,
+                        conn: this,
+                        participants,
+                        groupMetadata,
+                        user,
+                        bot,
+                        isROwner,
+                        isOwner,
+                        isRAdmin,
+                        isAdmin,
+                        isBotAdmin,
+                        isPrems,
                         chatUpdate,
                         __dirname: ___dirname,
                         __filename
-                    })
-                } catch (e) {
-                    console.error(isNetworkError(e) ? `[${name}] ${describeError(e)}` : e)
-                    if (!isNetworkError(e))
-                        await notifyDev(m, `*Plugin:* ${name}\n*Sender:* ${m.sender}\n*Chat:* ${m.chat}\n*Command:* ${m.text}\n\n\`\`\`${hideKeys(format(e))}\`\`\``.trim(), 'all:' + name + ':' + (e?.message || ''))
+                    }))
+                        continue
                 }
-            }
-
-            if (!restrictOn && plugin.tags && plugin.tags.includes('admin'))
-                continue
-            let _prefix = plugin.customPrefix ? plugin.customPrefix : conn.prefix ? conn.prefix : global.prefix
-            let match = (_prefix instanceof RegExp ?
-                [[_prefix.exec(m.text), _prefix]] :
-                Array.isArray(_prefix) ?
-                    _prefix.map(p => {
-                        let re = p instanceof RegExp ?
-                            p :
-                            new RegExp(str2Regex(p))
-                        return [re.exec(m.text), re]
-                    }) :
-                    typeof _prefix === 'string' ?
-                        [[new RegExp(str2Regex(_prefix)).exec(m.text), new RegExp(str2Regex(_prefix))]] :
-                        [[[], new RegExp]]
-            ).find(p => p[1])
-            if (typeof plugin.before === 'function') {
-                if (await plugin.before.call(this, m, {
-                    match,
-                    conn: this,
-                    participants,
-                    groupMetadata,
-                    user,
-                    bot,
-                    isROwner,
-                    isOwner,
-                    isRAdmin,
-                    isAdmin,
-                    isBotAdmin,
-                    isPrems,
-                    chatUpdate,
-                    __dirname: ___dirname,
-                    __filename
-                }))
+                if (typeof plugin !== 'function')
                     continue
-            }
-            if (typeof plugin !== 'function')
-                continue
-
-            const allowNoPrefix = noPrefixOk && !plugin.customPrefix && !!m.text
-            let picked = null
-            for (const cand of commandCandidates(m.text, (match[0] || '')[0], allowNoPrefix)) {
-                const parsed = splitCommand(cand.body)
-                if (acceptsCommand(plugin, parsed.command)) { picked = { ...cand, ...parsed }; break }
+                const allowNoPrefix = noPrefixOk && !plugin.customPrefix && !!m.text
+                for (const cand of commandCandidates(m.text, (match[0] || '')[0], allowNoPrefix)) {
+                    const parsed = splitCommand(cand.body)
+                    if (acceptsCommand(plugin, parsed.command)) { picked = { ...cand, ...parsed }; break }
+                }
+            } else {
+                if (!restrictOn && plugin.tags && plugin.tags.includes('admin'))
+                    continue
+                match = defaults().match
+                picked = { ...fast.p }
             }
             if (!picked)
                 continue
@@ -286,6 +317,7 @@ export async function handler(chatUpdate) {
                 return (plugin.fail || global.dfail)(type, ...rest)
             }
             {
+                if (m.isGroup && global.db.data.chats[m.chat]?.nokosOnly && !isNokosAllowed(plugin)) continue
                 m.plugin = name
                 m.cmdName = command
                 if (m.chat in global.db.data.chats || m.sender in global.db.data.users) {
@@ -379,7 +411,7 @@ export async function handler(chatUpdate) {
                 global.__inflight = (global.__inflight || 0) + 1
                 try {
                     m.startedAt = Date.now()
-                    if (plugin.wait) await m.wait().catch(() => { })
+                    if (plugin.wait) m.wait().catch(() => { })
                     await plugin.call(this, m, extra)
                     if (!limitUnlimited) {
                         const cost = plugin.limit === true ? 1 : Number(plugin.limit) || 0
@@ -445,12 +477,12 @@ export async function handler(chatUpdate) {
             }
         }
         try {
-            await printLog(m, this)
+            printLog(m, this).catch(e => console.log(e?.message || e))
         } catch (e) {
             console.log(m, m.quoted, e)
         }
         if (m?.key && global.db.data.settings[this.user.jid]?.autoread)
-            await conn.readMessages([m.key]).catch(() => { })
+            conn.readMessages([m.key]).catch(() => { })
     }
 }
 export async function participantsUpdate({ id, participants, action, simulate = false }) {
@@ -494,8 +526,11 @@ export async function participantsUpdate({ id, participants, action, simulate = 
 
                     userJid = this.getJid(userJid) || userJid
 
+                    const thumbKind = action === 'add' ? 'welcome' : 'left'
+                    const customLp = await getPreview(thumbKind).catch(() => null)
                     let pp;
                     try {
+                        if (customLp) throw null
                         const pps = await this.profilePictureUrl(userJid, 'image')
                             .catch(_ => 'https://s3.ryzumi.net/administrator/ryzumi-perm/bot-whatsapp/default_pp.jpg')
 
@@ -504,7 +539,7 @@ export async function participantsUpdate({ id, participants, action, simulate = 
                             pp = await Promise.race([uploadPomf(ppB), delay(12000).then(() => pps)]).catch(() => pps)
                         }
                     } catch (err) {
-                        console.log('[AVATAR]', err?.cause?.code || err?.message || err)
+                        if (err) console.log('[AVATAR]', err?.cause?.code || err?.message || err)
                     }
 
                     const safeName = async () => {
@@ -538,7 +573,11 @@ export async function participantsUpdate({ id, participants, action, simulate = 
 
                     let sent = false
                     let imgBuf = null
-                    try {
+                    if (customLp) {
+                        try { sent = await sendWithThumb(this, id, thumbKind, text, [userJid]) }
+                        catch (e) { console.log('[WELCOME THUMB]', e?.message || e) }
+                    }
+                    if (!sent) try {
                         const r = await fetch(action === 'add' ? wel : lea, { signal: AbortSignal.timeout(15000) })
                         if (r.ok) {
                             const b = Buffer.from(await r.arrayBuffer())

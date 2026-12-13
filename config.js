@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -17,14 +17,18 @@
 */
 
 import { watchFile, unwatchFile } from 'fs'
-import chalk from 'chalk'
+import chalk from './lib/chalk.js'
 import { fileURLToPath } from 'url'
 import moment from 'moment-timezone'
 
 let wktuwib = moment.tz('Asia/Jakarta').format('HH:mm:ss') + ' WIB';
+let wktuwita = moment.tz('Asia/Makassar').format('HH:mm:ss') + ' WITA';
+let wktuwit = moment.tz('Asia/Jayapura').format('HH:mm:ss') + ' WIT';
+global.gabung = wktuwib + '\n' + wktuwita + '\n' + wktuwit;
 let d = new Date(new Date + 3600000)
 let locale = 'id'
 
+let weton = ['Pahing', 'Pon', 'Wage', 'Kliwon', 'Legi'][Math.floor(d / 84600000) % 5]
 let week = d.toLocaleDateString(locale, { weekday: 'long' })
 let date = d.toLocaleDateString(locale, {
   day: 'numeric',
@@ -37,6 +41,7 @@ const readMore = more.repeat(4001)
 
 global.pairing = '6282'
 global.owner = [['62883', 'Arman Maulana (Lynx decode)', true]]
+global.prems = []
 global.nomorbot = '62882' 
 global.nomorown = '62882' 
 
@@ -44,16 +49,42 @@ global.readMore = readMore
 global.author = 'Arman Maulana (Lynx decode)'
 global.sessionId = 'erine'
 global.sessionDir = 'sessions'
+global.autoFollowChannel = false
 global.namebot = 'ERINE-AI'
 global.wm = '© ERINE-AI • Arman Maulana (Lynx decode)'
+global.watermark = wm
 global.botdate = `⫹⫺ DATE: ${week} ${date}\n⫹⫺ 𝗧𝗶𝗺𝗲: ${wktuwib}`
+global.bottime = `T I M E : ${wktuwib}`
+global.week = `${week} ${date}`
+global.wibb = `${wktuwib}`
 global.stickpack = 'ERINE-AI • ELYRINE'
 global.stickauth = 'lynx decode, whatsapp bot baileys'
 
+global.stickerConfig = {
+  packName: global.stickpack,
+  publisher: global.stickauth,
+  ai: true
+}
+
+global.community = {
+  parent: 'General District',
+  dev: ['INF Project', 'Elyra Labs']
+}
+global.developer = 'Arman Maulana (Lynx decode)'
+
 global.sig = '-'
+global.sgh = '-'
 global.sgc = 'https://whatsapp.com/channel/0029Vb2qO9Q5vKAGd2t7ap1F'
+global.sgw = '-'
+global.sdc = '-'
 global.sfb = '-'
+global.snh = '-'
+
+global.pdana = 'MASUKKAN_APIKEYMU_SINI'
 global.qris = 'https://api.ryzumi.net/assets/images/qris.png'
+global.psaweria = 'MASUKKAN_APIKEYMU_SINI'
+
+global.brand = 'ERINE-AI'
 
 global.wait = global.proses = [
   '🌱 ERINE-AI',
@@ -109,9 +140,9 @@ global.APIs = {
   jagoan: 'https://api.jagoanproject.com',
   apicloud: 'https://api-cloud.my.id',
   haidarxd: 'https://api.haidarxd.my.id',
+  rizkyrohan: 'https://rizkyrohan.ai.id',
 }
 
-// include dengan apikey gratisan, pemakaian bersama kalo mau nambah apikey sendiri biar limit lebih banyak bebas ganti aja
 global.APIKeys = {
   'https://api.theresav.eu': 'bBOYF',
   'https://catbox.moe': '2803f9fedb5557c59bd9378c4',
@@ -121,26 +152,53 @@ global.APIKeys = {
   'https://api.jagoanproject.com': 'jg_T7s1gSFnjWOKunapCVzEMa_S',
   'https://lynxstore.my.id': 'Login_pake_google_ambil_keys_musendiri_supaya nokosnya_berfungsi',
   'https://api.haidarxd.my.id': 'haidarapis-6df0bfbeb05149f2839796b20e1f615c',
+  'https://rizkyrohan.ai.id': 'MASUKKAN_APIKEYMU_SINI',
 }
 
+global.elyraStore = {
+  baseUrl: 'https://www.elyrastore.web.id',
+  apiKey: 'MASUKKAN_APIKEYMU_SINI', // Apikey isi disini jg
+  timeoutMs: 25000,
+  footer: '© 2026 ELYRA STORE · Elyrine',
+  adminNumbers: ['62882'], // No owner
+  logChannelJid: '', // Idch pastikan bot admin disaluran itu
+  logJid: '', // idgc buat notif ke grup private lu bareng bot
+  allowPasswordInGroup: false // ga usah lu hidupin tolol ntr kode otp pembeli lu bocor
+}
+
+global.thumb = 'https://telegra.ph/file/cce9ab4551f7150f1970d.jpg'
+global.thumb2 = 'https://telegra.ph/file/26b515d170f1e599f78a7.jpg'
 global.thumbbc = 'https://telegra.ph/file/05f874dc87f7e27fa8127.jpg'
+global.giflogo = 'https://telegra.ph/file/a46ab7fa39338b1f54d5a.mp4'
+global.thumblvlup = 'https://telegra.ph/file/a3e66e0fa840b08236c75.jpg'
+global.dmsg = true
+
+global.dpptx = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+global.ddocx = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+global.dxlsx = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+global.dpdf = 'application/pdf'
+global.drtf = 'text/rtf'
+global.djson = 'application/json'
+
+global.dmenut = 'ଓ═┅═━–〈'
+global.dmenub = '┊↬'
+global.dmenub2 = '┊'
+global.dmenuf = '┗––––––––––✦'
+
+global.dashmenu = '┅━━━═┅═❏ *ღ *DASHBOARD* ღ* ❏═┅═━━━┅'
+global.cmenut = '❏––––––『'
+global.cmenuh = '』––––––'
+global.cmenub = '┊❀'
+global.cmenuf = '┗━═┅═━––––––๑\n'
+global.cmenua = '\n⌕ ❙❘❙❙❘❙❚❙❘❙❙❚❙❘❙❘❙❚❙❘❙❙❚❙❘❙❙❘❙❚❙❘ ⌕\n     '
+global.pmenus = '┊'
+
 global.htki = '––––––『'
 global.htka = '』––––––'
 global.lopr = 'Ⓟ'
 global.lolm = 'Ⓛ'
 global.htjava = '⫹⫺'
-global.autoFollowChannel = false
-
-global.elyraStore = {
-  baseUrl: 'https://www.elyrastore.web.id',
-  apiKey: '',
-  timeoutMs: 25000,
-  footer: '© 2026 ELYRA STORE · Elyrine',
-  adminNumbers: [],
-  logChannelJid: '',
-  logJid: '',
-  allowPasswordInGroup: false
-}
+global.hsquere = ['⛶', '❏', '⫹⫺']
 
 global.multiplier = 0
 

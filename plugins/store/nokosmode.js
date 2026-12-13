@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -53,7 +53,7 @@ let handler = async (m, { conn, text, command }) => {
     const chat = chatOf(jid)
     if (chat.nokosOnly) return m.reply('Grup ini sudah mode nokos.')
     chat.nokosOnly = true
-    return m.reply('Mode nokos aktif. Di grup ini hanya fitur nokos/store yang bisa dipakai.')
+    return m.reply('Mode nokos aktif. Di grup ini hanya fitur ber-tags store yang bisa dipakai.')
   }
 
   const chat = chatOf(jid)
@@ -63,8 +63,9 @@ let handler = async (m, { conn, text, command }) => {
 }
 
 handler.help = ['setgcnokos', 'delgcnokos', 'listgcnokos']
-handler.tags = ['owner']
+handler.tags = ['store', 'owner']
 handler.command = /^(setgcnokos|delgcnokos|listgcnokos)$/i
 handler.owner = true
+handler.nokosAllowed = true
 
 export default handler

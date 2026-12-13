@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -44,37 +44,13 @@ function getPP(conn, jid) {
 }
 let thumbPath = defaultThumb
 
-let handler = m => m
-handler.all = async function (m) {
-    thumbPath = (await getCustomThumbSmall()) || defaultThumb
-    const pp = getPP(this, m.sender)
+const SFB_URL = (() => { let u = global.sfb; for (let i = 0; u && typeof u === 'object' && i < 1e6; i++) u = u.contextInfo?.externalAdReply?.sourceUrl; return u })()
 
-    global.doc = pickRandom([
-        "application/vnd.ms-excel",
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        "application/msword",
-        "application/pdf"
-    ])
+let _thumbAt = 0
+let _ucapanMin = -1, _ucapan = ''
+let _baseKey = null, _baseThumb = null
 
-    global.ucapan = ucapan()
-    global.ephemeral = ''
-
-    global.adReply = { contextInfo: {} }
-
-    patchLinkPreview(this)
-    patchFavicon(this)
-
-    global.sfb = {
-        contextInfo: {
-            externalAdReply: {
-                title: global.ucapan,
-                body: wm,
-                thumbnailUrl: pp,
-                sourceUrl: sfb
-            }
-        }
-    }
-
+function buildStatic(thumbPath) {
     global.ftroli = {
         key: {
             remoteJid: 'status@broadcast',
@@ -92,30 +68,11 @@ handler.all = async function (m) {
         }
     }
 
-    global.fkontak = {
-        key: {
-            fromMe: false,
-            participant: `0@s.whatsapp.net`,
-            ...(m.chat ? {
-                remoteJid: `status@broadcast`
-            } : {})
-        },
-        message: {
-            contactMessage: {
-                displayName: wm,
-                vcard: `BEGIN:VCARD\nVERSION:3.0\nN:XL;${wm},;;;\nFN:${wm},\nitem1.TEL;waid=${m.sender.split('@')[0]}:${m.sender.split('@')[0]}\nitem1.X-ABLabell:Ponsel\nEND:VCARD`,
-                jpegThumbnail: thumbPath,
-                thumbnail: thumbPath,
-                sendEphemeral: true
-            }
-        }
-    }
-
     global.fvn = {
         key: {
             fromMe: false,
             participant: `0@s.whatsapp.net`,
-            ...(m.chat ? {
+            ...(true ? {
                 remoteJid: "6282127487538-1625305606@g.us"
             } : {})
         },
@@ -132,7 +89,7 @@ handler.all = async function (m) {
         key: {
             fromMe: false,
             participant: `0@s.whatsapp.net`,
-            ...(m.chat ? {
+            ...(true ? {
                 remoteJid: "6282127487538-1625305606@g.us"
             } : {})
         },
@@ -149,7 +106,7 @@ handler.all = async function (m) {
         key: {
             fromMe: false,
             participant: `0@s.whatsapp.net`,
-            ...(m.chat ? {
+            ...(true ? {
                 remoteJid: "status@broadcast"
             } : {})
         },
@@ -166,7 +123,7 @@ handler.all = async function (m) {
         key: {
             fromMe: false,
             participant: `0@s.whatsapp.net`,
-            ...(m.chat ? {
+            ...(true ? {
                 remoteJid: "status@broadcast"
             } : {})
         },
@@ -183,7 +140,7 @@ handler.all = async function (m) {
         key: {
             fromMe: false,
             participant: `0@s.whatsapp.net`,
-            ...(m.chat ? {
+            ...(true ? {
                 remoteJid: "6282127487538@s.whatsapp.net"
             } : {})
         },
@@ -239,7 +196,7 @@ handler.all = async function (m) {
         key: {
             fromMe: false,
             participant: `0@s.whatsapp.net`,
-            ...(m.chat ? {
+            ...(true ? {
                 remoteJid: "6282127487538-1625305606@g.us"
             } : {})
         },
@@ -256,9 +213,69 @@ handler.all = async function (m) {
     }
 }
 
+let handler = m => m
+handler.all = async function (m) {
+    const now = Date.now()
+    if (now - _thumbAt > 3000) {   // cek thumbnail custom paling sering tiap 3 detik, bukan tiap pesan
+        thumbPath = (await getCustomThumbSmall()) || defaultThumb
+        _thumbAt = now
+    }
+    const pp = getPP(this, m.sender)
+
+    global.doc = pickRandom([
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "application/msword",
+        "application/pdf"
+    ])
+
+    const min = Math.floor(now / 60000)
+    if (min !== _ucapanMin) { _ucapanMin = min; _ucapan = ucapan() }
+    global.ucapan = _ucapan
+    global.ephemeral = ''
+    global.adReply = { contextInfo: {} }
+
+    patchLinkPreview(this)
+    patchFavicon(this)
+
+    global.sfb = {
+        contextInfo: {
+            externalAdReply: {
+                title: global.ucapan,
+                body: wm,
+                thumbnailUrl: pp,
+                sourceUrl: SFB_URL
+            }
+        }
+    }
+
+    const key = String(wm)
+    if (key !== _baseKey || _baseThumb !== thumbPath) { _baseKey = key; _baseThumb = thumbPath; buildStatic(thumbPath) }
+
+    global.fkontak = {
+        key: {
+            fromMe: false,
+            participant: `0@s.whatsapp.net`,
+            ...(true ? {
+                remoteJid: `status@broadcast`
+            } : {})
+        },
+        message: {
+            contactMessage: {
+                displayName: wm,
+                vcard: `BEGIN:VCARD\nVERSION:3.0\nN:XL;${wm},;;;\nFN:${wm},\nitem1.TEL;waid=${m.sender.split('@')[0]}:${m.sender.split('@')[0]}\nitem1.X-ABLabell:Ponsel\nEND:VCARD`,
+                jpegThumbnail: thumbPath,
+                thumbnail: thumbPath,
+                sendEphemeral: true
+            }
+        }
+    }
+
+}
+
 export default handler
 
-const LP_URL = 'https://github.com/Lynxcode-id/elyrine'
+const LP_URL = 'https://infapis.my.id'
 const LP_TITLE = '୨ৎ ERINE-AI ~ 3ND PROJECT'
 const LP_THUMB = 'https://raw.githubusercontent.com/its-dinda/image/main/1793839373037.jpeg'
 const LP_VERSION = 'erine-linkpreview-6'

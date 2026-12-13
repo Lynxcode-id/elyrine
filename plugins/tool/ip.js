@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -26,7 +26,7 @@ const handler = async (m, { text, usedPrefix, command }) => {
     await conn.sendMessage(m.chat, { location: { degreesLatitude: res.latitude, degreesLongitude: res.longitude }},{ ephemeralExpiration: 604800 });
     await delay(2000);
     m.sukses(JSON.stringify(res, null, 2));
-  } catch (e) {
+  } catch (e) { 
     throw new Error(`IP ${text} not found!`);
   }
 }

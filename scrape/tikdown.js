@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -19,18 +19,6 @@
 import { createInterface } from 'node:readline/promises'
 import { pathToFileURL } from 'node:url'
 
-/**
- * TikDown scraper (token CSRF baru + progress API)
- *
- *   tikdown(url)      -> { success, creator, data: { id, author, nickname, caption, thumbnail,
- *                          stats, link, total_downloads, downloads[], engine_used, processed_at } }
- *   scrapeTikTok(url) -> format lama (videos / images / audio), supaya plugin lama tetap jalan
- *
- * Item yang gagal diproses (mis. progress HTTP 502) DILEWATI, sisanya tetap dikembalikan.
- *
- * CLI:  node scrape/tikdown.js [link]   (tanpa argumen -> ditanya "Masukkan Link TikTok:")
- */
-
 export const TIKDOWN_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 export const TIKDOWN_HOST = process.env.TIKDOWN_HOST || 'https://tikdown.com'
 export const TIKDOWN_ENGINE = 'TikDown.com (Fresh CSRF + Progress API)'
@@ -41,7 +29,7 @@ const RETRY_DELAY = 3000
 const POLL_MAX = 40
 const POLL_DELAY = 2500
 const READY_WAIT = 3000
-const TRANSIENT_RETRY = 3
+const TRANSIENT_RETRY = 3          // retry progress kalau 502/503/504 sebelum item dilewati
 const TRANSIENT_DELAY = 1500
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -242,7 +230,6 @@ async function scrapeOnce(targetUrl, log) {
     }
 }
 
-/** Format baru (sama dengan hasil Lynx API). onLog(level, pesan) opsional. */
 export async function tikdown(targetUrl, { maxTry = MAX_TRY, onLog = null } = {}) {
     const log = (lvl, msg) => { if (typeof onLog === 'function') onLog(lvl, msg) }
     let lastErr
@@ -259,7 +246,6 @@ export async function tikdown(targetUrl, { maxTry = MAX_TRY, onLog = null } = {}
 
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '')
 
-/** Skor kualitas video: No Watermark + HD diutamakan. */
 export function classifyVideo(d) {
     const q = norm(d.quality)
     const noWatermark = /nowatermark|nowm/.test(q) || !q.includes('watermark')
@@ -267,7 +253,6 @@ export function classifyVideo(d) {
     return { noWatermark, isHD, score: (noWatermark ? 2 : 0) + (isHD ? 1 : 0) }
 }
 
-/** Format lama, dipakai plugin versi lama. */
 export async function scrapeTikTok(targetUrl, opts = {}) {
     const { data } = await tikdown(targetUrl, opts)
     const videos = data.downloads.filter(d => d.type === 'video').map(d => {

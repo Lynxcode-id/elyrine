@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -39,12 +39,15 @@ import { spawn } from 'child_process'
 import { tmpdir } from 'os'
 import { format } from 'util'
 import yargs from 'yargs/yargs'
-import chalk from 'chalk'
-import { Low, JSONFile } from 'lowdb'
+import chalk from './lib/chalk.js'
+import { Low } from 'lowdb'
+import { FastJSONFile } from './lib/fastdb.js'
+import { wrapRegistry, bumpPlugins } from './lib/pluginindex.js'
 import { startBot, protoType, serialize, ROOT } from './lib/function.js'
 import { applyPrefix } from './lib/prefix.js'
 import { startLimitScheduler } from './lib/limit.js'
 import { tuneSharp, startMemoryWatchdog } from './lib/perf.js'
+import { startHousekeeper } from './lib/housekeeper.js'
 
 global.__filename = function filename(pathURL = import.meta.url, rmPrefix = platform !== 'win32') { return rmPrefix ? /file:\/\/\//.test(pathURL) ? fileURLToPath(pathURL) : pathURL : pathToFileURL(pathURL).toString() }
 global.__dirname = function dirname(pathURL) { return path.dirname(global.__filename(pathURL, true)) }
@@ -60,7 +63,7 @@ const __dirname = global.__dirname(import.meta.url)
 global.opts = new Object(yargs(process.argv.slice(2)).exitProcess(false).parse())
 global.prefix = new RegExp('^[' + (opts['prefix'] || '‎xzXZ/i!#$%+£¢€¥^°=¶∆×÷π√✓©®:;?&.\\-').replace(/[|\\{}()[\]^$+*?.\-\^]/g, '\\$&') + ']')
 
-global.db = new Low(new JSONFile('database.json'))
+global.db = new Low(new FastJSONFile('database.json'))
 global.loadDatabase = async function loadDatabase() {
   while (db.READ) await new Promise(r => setTimeout(r, 200))
   if (db.data !== null) return db.data
@@ -91,6 +94,7 @@ if (global.opts['autocleartmp']) setInterval(() => { cleanTmp(0); console.log(ch
 
 tuneSharp()
 startMemoryWatchdog()
+startHousekeeper()
 
 process.on('uncaughtException', console.error)
 process.on('unhandledRejection', e => console.error('[unhandledRejection]', e))
@@ -106,7 +110,7 @@ global.reloadHandler = async function () {
 
 const pluginFolder = join(__dirname, 'plugins')
 const pluginFilter = f => /\.js$/.test(f)
-global.plugins = {}
+global.plugins = wrapRegistry({})
 global.pluginFolder = pluginFolder
 
 function walk(dir, base = dir) {
@@ -141,7 +145,8 @@ async function loadPlugin(key, bust = false) {
 
 const sortPlugins = () => {
   const rank = k => k.startsWith('system/') ? 0 : 1
-  global.plugins = Object.fromEntries(Object.entries(global.plugins).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b)))
+  global.plugins = wrapRegistry(Object.fromEntries(Object.entries(global.plugins).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))))
+  bumpPlugins()
 }
 
 for (const key of walk(pluginFolder)) await loadPlugin(key)

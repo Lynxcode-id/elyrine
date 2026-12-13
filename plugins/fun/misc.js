@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -170,11 +170,11 @@ const PANTUN2 = [
 'Beli bensin satu tangki Bensi dibeli oleh Mak Rosa Bersihkan hati dari dengki Sucikan raga dari dosa'
 ]
 const RENUNGAN = [
-    "https://telegra.ph/file/f52f8d6312f3ac2590727.jpg",
+    "https://telegra.ph/file/f52f8d6312f3ac2590727.jpg", 
     "https://telegra.ph/file/35cb9decc525a3453ba87.jpg",
     "https://telegra.ph/file/5996566cb5cd615f60f51.jpg",
     "https://telegra.ph/file/87ecb0f385ae390c609e8.jpg",
-    "https://telegra.ph/file/7ca48dd2329937b7f86da.jpg",
+    "https://telegra.ph/file/7ca48dd2329937b7f86da.jpg", 
     "https://telegra.ph/file/e2d603fa0ec9004ca9e2f.jpg",
     "https://telegra.ph/file/f8f9ac3d38c9e3c9456ec.jpg",
     "https://telegra.ph/file/9e1f626f4005b6f16d904.jpg",
@@ -188,7 +188,7 @@ const RENUNGAN = [
     "https://telegra.ph/file/09174bfbe94a756a90411.jpg",
     "https://telegra.ph/file/2dcd363e5f9eb42d88cc0.jpg",
     "https://telegra.ph/file/798daf4f7a87bbabc8694.jpg",
-    "https://telegra.ph/file/4052c388390385d9c79f3.jpg",
+    "https://telegra.ph/file/4052c388390385d9c79f3.jpg", 
     "https://telegra.ph/file/d8f1a14f712d6a860b36c.jpg",
     "https://telegra.ph/file/eed16ec2df3cc22102e7b.jpg",
     "https://telegra.ph/file/0738833300f1620285b36.jpg",

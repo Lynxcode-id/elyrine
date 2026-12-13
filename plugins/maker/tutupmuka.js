@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -20,11 +20,6 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { readAlbumMessage } from '../../lib/album.js'
-
-/**
- * .tutupmuka  (kirim foto dengan caption .tutupmuka, atau reply foto dengan .tutupmuka)
- * Foto otomatis dipasang ke kertas yang menutupi wajah di template.
- */
 
 const mimeOf = m => m.mimetype || (m.msg && m.msg.mimetype) || ''
 

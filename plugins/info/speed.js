@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -30,15 +30,8 @@ let format = sizeFormatter({
 })
 
 var handler = async (m, { conn, isRowner }) => {
-  let _muptime
-  if (process.send) {
-    process.send('uptime')
-    _muptime = await new Promise(resolve => {
-      process.once('message', resolve)
-      setTimeout(resolve, 1000)
-    }) * 1000
-  }
-  let muptime = clockString(_muptime)
+  const pingStart = performance.now()
+  const reacted = Promise.resolve(m.react('🕓')).catch(() => { })   // jalan paralel, tidak menahan balasan
   const used = process.memoryUsage()
 
   const cpus = _cpus().map(cpu => {
@@ -101,10 +94,8 @@ var handler = async (m, { conn, isRowner }) => {
     }
   })
 
-  let old = performance.now()
-  await m.react('🕓')
-  let neww = performance.now()
-  let speed = neww - old
+  await reacted
+  let speed = performance.now() - pingStart
 
   let maxim = `\`PING\`
 \`\`\`${Math.round(speed)} ms\`\`\`

@@ -3,7 +3,7 @@
   WhatsApp Bot Multi-Device · Node.js ESM
 
   Developer   Arman Maulana (Lynx decode)
-  Versi       2.0.7
+  Versi       2.3.7
   Lisensi     ELYRINE Source-Available Non-Commercial v1.0
   Copyright   © 2026 Arman Maulana
 
@@ -26,7 +26,7 @@ const TW_REGEX = /https?:\/\/(?:www\.|mobile\.)?(?:twitter|x|fxtwitter|vxtwitter
 const TIMEOUT_API = 60_000
 const TIMEOUT_DL = 120_000
 const MAX_BYTES = 80 * 1024 * 1024
-const MAX_ITEMS = 10
+const MAX_ITEMS = 10 // batas satu album WhatsApp
 const UA = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'
 
 const isVideoItem = it => /video|gif/i.test(String(it?.type || ''))
