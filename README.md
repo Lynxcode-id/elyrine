@@ -92,7 +92,7 @@ Tujuan pengembangannya adalah menyediakan satu fondasi bot yang:
 | Main laboratory | **Elyra Labs** |
 | Development support | **INF Project's Labs** |
 | Community | **General District** |
-| Versi proyek | `2.0.7` |
+| Versi proyek | `2.3.7` |
 | Lisensi proyek | ELYRINE Source-Available Non-Commercial v1.0 dan ketentuan tambahan |
 
 <sub>Jumlah plugin dan kategori mengacu pada snapshot source yang menyertai dokumentasi ini. Jumlah aktual dapat berubah pada pembaruan berikutnya; gunakan `.totalfitur` atau `.listplugin` untuk memeriksa instalasi yang sedang berjalan.</sub>
